@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: llm-council-backend
+    ports:
+      - "8001:8001"
+    environment:
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+    volumes:
+      - ./data:/app/data
+      - ./backend:/app/backend  # Hot reload for development
+    restart: unless-stopped
+    networks:
+      - llm-council-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: llm-council-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app  # Hot reload for development
+      - /app/node_modules  # Prevent overwriting node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - llm-council-network
+
+networks:
+  llm-council-network:
+    driver: bridge

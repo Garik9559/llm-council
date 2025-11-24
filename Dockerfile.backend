@@ -1,0 +1,27 @@
+# Backend Dockerfile for LLM Council
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install uv
+RUN pip install uv
+
+# Copy dependency files
+COPY pyproject.toml .
+COPY .python-version .
+
+# Install dependencies
+RUN uv sync
+
+# Copy backend code
+COPY backend ./backend
+
+# Create data directory
+RUN mkdir -p data/conversations
+
+# Expose backend port
+EXPOSE 8001
+
+# Run backend
+CMD ["uv", "run", "python", "-m", "backend.main"]
